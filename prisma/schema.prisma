@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Lesson {
+  id          String   @id @default(uuid())
+  title       String  @unique
+  description String?
+  coverImage  String?
+  slides      Slide[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("lessons")
+}
+
+model Slide {
+  id        String   @id @default(uuid())
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lessonId  String
+  subTitle  String   @default("")  
+  type      String   // 'didyouknow' | 'flashcard'
+  order     Int
+  payload   Json
+  nextSlideHint String @default("")  
+  assets    Asset[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("slides")
+}
+
+model Asset {
+  id       String  @id @default(uuid())
+  slide    Slide   @relation(fields: [slideId], references: [id], onDelete: Cascade)
+  slideId  String
+  url      String
+  role     String? // 'cover','audio'
+  altText  String?
+
+  @@map("assets")
+}
